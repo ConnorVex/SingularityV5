@@ -5,24 +5,8 @@ sidebar:
   label: Claimed Canon Stands
   order: 153
 ---
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import LiveClaims from '../../../../../components/LiveClaims.astro';
 
-These canon Stands are **already claimed**.
+These canon Stands are **already claimed**. The list updates by itself as characters are approved.
 
-<CardGrid>
-  <Card title="Stardust Crusaders">
-    The World · Silver Chariot · Hierophant Green · Emperor · Cream
-  </Card>
-  <Card title="Diamond Is Unbreakable">
-    The Hand · Heaven's Door · Killer Queen · Crazy Diamond
-  </Card>
-  <Card title="Golden Wind">
-    Golden Experience · King Crimson · Spice Girl · Aerosmith · Sex Pistols · Purple Haze
-  </Card>
-  <Card title="Stone Ocean">
-    Whitesnake (+ variants) · Weather Report (+ variant)
-  </Card>
-  <Card title="Steel Ball Run">
-    Dirty Deeds Done Dirt Cheap · Mandom · THE WORLD: AU
-  </Card>
-</CardGrid>
+<LiveClaims universe="jojo" type="ability" noun="Stands" />

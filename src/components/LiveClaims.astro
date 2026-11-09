@@ -1,0 +1,200 @@
+---
+// What's claimed in a universe, straight from the Divine Database's claim board, so a canon page
+// updates by itself when a character is approved or staff change a claim in the Admin Panel.
+// Abilities are grouped by category with their used / max spots; characters are a list of names.
+// Usage: <LiveClaims universe="fire-force" type="ability" noun="Ignitions" />
+//        <LiveClaims universe="fire-force" type="character" />
+interface Props {
+	universe: string;
+	type: 'ability' | 'character';
+	/** What the claims are called, for the "All … claimed" line (e.g. "Ignitions"). */
+	noun?: string;
+	/** Categories listed elsewhere on the page, e.g. "Family Locked". */
+	exclude?: string;
+}
+
+const { universe, type, noun = '', exclude = '' } = Astro.props;
+---
+
+<live-claims class="live-claims not-content" data-universe={universe} data-type={type} data-noun={noun} data-exclude={exclude} aria-live="polite">
+	<p class="lc-status">Loading the claim board…</p>
+</live-claims>
+
+<script>
+	interface Row {
+		category: string;
+		name: string;
+		max_users: number | null;
+		used_slots: number;
+		note: string;
+	}
+
+	const base = (import.meta.env.PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+	const key = (import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '').trim();
+	// One request per page, shared by every list on it.
+	let board: Promise<(Row & { universe: string; claim_type: string })[]> | null = null;
+	const loadBoard = () =>
+		(board ??= fetch(`${base}/rest/v1/claim_board?select=universe,claim_type,category,name,max_users,used_slots,note&order=sort_order`, {
+			headers: { apikey: key, authorization: `Bearer ${key}` },
+		}).then((r) => {
+			if (!r.ok) throw new Error(String(r.status));
+			return r.json();
+		}));
+
+	const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+		const e = document.createElement(tag);
+		if (cls) e.className = cls;
+		if (text) e.textContent = text;
+		return e;
+	};
+	const full = (r: Row) => r.max_users !== null && r.used_slots >= r.max_users;
+
+	class LiveClaims extends HTMLElement {
+		async connectedCallback() {
+			const { universe = '', type = 'ability', noun = '', exclude = '' } = this.dataset;
+			const skip = exclude.split(',').map((c) => c.trim()).filter(Boolean);
+			let rows: Row[];
+			try {
+				if (!base || !key) throw new Error('No database settings');
+				rows = (await loadBoard()).filter((r) => r.universe === universe && r.claim_type === type && !skip.includes(r.category));
+			} catch {
+				this.replaceChildren(el('p', 'lc-status', 'The claim board couldn’t be loaded right now. Try again in a moment.'));
+				return;
+			}
+			const claimed = rows.filter((r) => r.used_slots > 0);
+			if (!claimed.length) {
+				this.replaceChildren(el('p', 'lc-none', 'None claimed yet.'));
+				return;
+			}
+
+			if (type === 'character') {
+				const list = el('ul', 'lc-names');
+				for (const r of claimed) list.append(el('li', undefined, r.name));
+				this.replaceChildren(list);
+				return;
+			}
+
+			const grid = el('div', 'lc-grid');
+			const categories = [...new Set(claimed.map((r) => r.category))];
+			for (const cat of categories) {
+				const all = rows.filter((r) => r.category === cat);
+				const card = el('section', 'lc-card');
+				card.append(el('h3', 'lc-title', cat || 'Claimed'));
+				if (all.every(full)) card.append(el('p', 'lc-all', `All ${cat ? `${cat} ` : ''}${noun || 'of these'} have been claimed.`));
+				const list = el('ul', 'lc-list');
+				for (const r of claimed.filter((x) => x.category === cat)) {
+					const li = el('li');
+					const name = el('span', 'lc-name', r.name);
+					if (r.note) name.append(el('span', 'lc-note', ` (${r.note})`));
+					const count = el('span', `lc-count${full(r) ? ' full' : ''}`, r.max_users === null ? `${r.used_slots}` : `${r.used_slots}/${r.max_users}`);
+					if (full(r)) count.title = 'Full: no spots left';
+					li.append(name, count);
+					list.append(li);
+				}
+				card.append(list);
+				grid.append(card);
+			}
+			if (!claimed.some(full)) return this.replaceChildren(grid);
+			const legend = el('p', 'lc-legend');
+			legend.append(el('span', 'lc-count full', 'Full'), ' = no spots left.');
+			this.replaceChildren(grid, legend);
+		}
+	}
+	customElements.define('live-claims', LiveClaims);
+</script>
+
+<style is:global>
+	.live-claims {
+		display: block;
+		margin-block: 1rem 1.5rem;
+	}
+	.live-claims .lc-status,
+	.live-claims .lc-none {
+		margin: 0;
+		color: var(--sl-color-gray-2);
+	}
+	.live-claims .lc-none {
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.live-claims .lc-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+		gap: 1rem;
+	}
+	.live-claims .lc-card {
+		padding: 1rem 1.15rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.75rem;
+		background: var(--sl-color-gray-6);
+	}
+	.live-claims .lc-title {
+		margin: 0 0 0.6rem;
+		font-size: var(--sl-text-lg);
+		color: var(--sl-color-white);
+	}
+	.live-claims .lc-all {
+		margin: -0.25rem 0 0.6rem;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		color: var(--sl-color-gray-2);
+	}
+	.live-claims .lc-list,
+	.live-claims .lc-names {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.live-claims .lc-list li {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.35rem 0;
+		border-top: 1px solid color-mix(in srgb, var(--sl-color-gray-5) 60%, transparent);
+	}
+	.live-claims .lc-list li:first-child {
+		border-top: 0;
+	}
+	.live-claims .lc-name {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.live-claims .lc-note {
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-sm);
+	}
+	.live-claims .lc-count {
+		flex: none;
+		font-family: var(--sl-font-mono, ui-monospace, monospace);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.live-claims .lc-count.full {
+		padding: 0.05rem 0.45rem;
+		border-radius: 0.35rem;
+		background: var(--sl-color-red-low);
+		color: var(--sl-color-red-high);
+		border: 1px solid var(--sl-color-red);
+	}
+	.live-claims .lc-legend {
+		margin: 0.75rem 0 0;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.live-claims .lc-legend .lc-count {
+		margin-inline-end: 0.25rem;
+	}
+	.live-claims .lc-names {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.live-claims .lc-names li {
+		padding: 0.3rem 0.8rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		background: var(--sl-color-gray-6);
+		font-size: var(--sl-text-sm);
+	}
+</style>

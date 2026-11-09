@@ -4,19 +4,12 @@ description: Claimed canon Conduit powers and canon characters.
 sidebar:
   order: 240
 ---
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import LiveClaims from '../../../../components/LiveClaims.astro';
 
 ## Claimed Canon Conduits
 
-<CardGrid>
-  <Card title="Regular Conduits" icon="list-format">
-    Neon · Paper · Electrokinesis · Ice · Smoke
-  </Card>
-  <Card title="Family Conduits" icon="star">
-    Video · Concrete
-  </Card>
-</CardGrid>
+<LiveClaims universe="infamous" type="ability" noun="Conduits" />
 
 ## Claimed Canon Characters
 
-**None claimed yet.**
+<LiveClaims universe="infamous" type="character" />

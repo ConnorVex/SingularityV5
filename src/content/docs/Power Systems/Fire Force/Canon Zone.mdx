@@ -4,15 +4,12 @@ description: Claimed canon Fire Force characters and Ignition Abilities.
 sidebar:
   order: 640
 ---
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import LiveClaims from '../../../../components/LiveClaims.astro';
 
-<CardGrid>
-  <Card title="Claimed Canon Characters" icon="star">
-    Tamaki Kotatsu
-  </Card>
-  <Card title="Claimed Ignition Abilities" icon="list-format">
-    **All Pillar Ignitions have been claimed.**
+## Claimed Canon Characters
 
-    Twin Kitsune · Sputter and Flair · Iai Hand Sword · Excalibur · Four Card Kind · Buff Stacking · Absorption · Black Smoke · Voltage Nova · Flaming Ink · Arrow · Scale Shield
-  </Card>
-</CardGrid>
+<LiveClaims universe="fire-force" type="character" />
+
+## Claimed Ignition Abilities
+
+<LiveClaims universe="fire-force" type="ability" noun="Ignitions" />
