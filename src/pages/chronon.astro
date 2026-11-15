@@ -1,0 +1,9 @@
+---
+// Chronon System: a locked (Permission Based) power system. See LockedSystemPage.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import LockedSystemPage from '../components/LockedSystemPage.astro';
+---
+
+<StarlightPage frontmatter={{ title: 'Chronon System', description: 'A Permission Based power system.' }}>
+	<LockedSystemPage system="chronon" name="Chronon System" />
+</StarlightPage>

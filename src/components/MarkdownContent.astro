@@ -5,7 +5,7 @@
 import '@astrojs/starlight/style/markdown.css';
 import '../styles/refresh.css';
 
-const REFRESHED = ['important-systems/singularity-tiering-system/', 'skill-system/', 'fighting-styles/', 'power-systems/', 'rp-systems/', 'speed-force'];
+const REFRESHED = ['important-systems/singularity-tiering-system/', 'skill-system/', 'fighting-styles/', 'power-systems/', 'rp-systems/', 'speed-force', 'chronon'];
 
 const { id } = Astro.locals.starlightRoute;
 const refreshed = REFRESHED.some((prefix) => id.startsWith(prefix));

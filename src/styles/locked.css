@@ -5,6 +5,13 @@
 	--lk-yellow: #ffd23c;
 	--lk-red: #ff3b5c;
 	--lk-blue: #4c8dff;
+	--lk-teal: #3fd7c8;
+	--lk-accent: var(--lk-yellow);
+}
+
+/* Each locked system's own accent (tabs, facts, tags). */
+locked-system[data-system='chronon'] {
+	--lk-accent: var(--lk-teal);
 }
 
 /* Gate shown while checking access, or to players without it. */
@@ -71,12 +78,12 @@
 	text-decoration: none;
 }
 .lk-tabs a:hover {
-	border-color: var(--lk-yellow);
+	border-color: var(--lk-accent);
 	color: var(--sl-color-white);
 }
 .lk-tabs a[aria-current='true'] {
-	border-color: var(--lk-yellow);
-	background: color-mix(in srgb, var(--lk-yellow) 18%, transparent);
+	border-color: var(--lk-accent);
+	background: color-mix(in srgb, var(--lk-accent) 18%, transparent);
 	color: var(--sl-color-white);
 }
 
@@ -94,7 +101,7 @@
 .sl-markdown-content .lk-facts > div {
 	margin: 0;
 	padding: 0.75rem 1rem;
-	border-left: 3px solid var(--lk-yellow);
+	border-left: 3px solid var(--lk-accent);
 	border-radius: 0.5rem;
 	background: var(--sl-color-gray-6);
 }
@@ -147,16 +154,17 @@
 .lk-yellow { border-top-color: var(--lk-yellow); }
 .lk-red { border-top-color: var(--lk-red); }
 .lk-blue { border-top-color: var(--lk-blue); }
+.lk-teal { border-top-color: var(--lk-teal); }
 .lk-black { border-top-color: #000; box-shadow: inset 0 0 2rem rgb(0 0 0 / 0.5); }
 .lk-tag {
 	margin-left: 0.4rem;
 	padding: 0.1rem 0.5rem;
 	border-radius: 999px;
-	background: color-mix(in srgb, var(--lk-yellow) 22%, transparent);
+	background: color-mix(in srgb, var(--lk-accent) 22%, transparent);
 	font-size: var(--sl-text-xs);
 	font-weight: 600;
 	vertical-align: middle;
-	color: var(--lk-yellow);
+	color: var(--lk-accent);
 }
 .lk-swatch {
 	display: inline-block;
@@ -230,6 +238,10 @@
 .lk-tree-yellow {
 	--sl-color-accent: var(--lk-yellow);
 	--sl-color-accent-low: color-mix(in srgb, var(--lk-yellow) 22%, var(--sl-color-gray-6));
+}
+.lk-tree-teal {
+	--sl-color-accent: var(--lk-teal);
+	--sl-color-accent-low: color-mix(in srgb, var(--lk-teal) 22%, var(--sl-color-gray-6));
 }
 .lk-tree-red {
 	--sl-color-accent: var(--lk-red);
