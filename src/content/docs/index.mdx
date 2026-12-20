@@ -23,7 +23,7 @@ import HubTile from '../../components/HubTile.astro';
     background-attachment: fixed;
   } `}</style>
 
-<HubGrid>
+<HubGrid columns={2}>
   <HubTile
     title="The Systems"
     icon="puzzle"
@@ -43,6 +43,17 @@ import HubTile from '../../components/HubTile.astro';
     links={[
       { label: 'Submit a character', href: 'https://database.singularityeco.us/submit/' },
       { label: 'My characters', href: 'https://database.singularityeco.us/characters/' },
+    ]}
+  />
+  <HubTile
+    title="Singularity Economy"
+    icon="analytics"
+    href="https://economy.singularityeco.us/"
+    description="Your characters' money and items, shops, trades and the quest board."
+    links={[
+      { label: 'Quest Board', href: 'https://economy.singularityeco.us/#/quests' },
+      { label: 'Shops', href: 'https://economy.singularityeco.us/#/shops' },
+      { label: 'Trades', href: 'https://economy.singularityeco.us/#/trades' },
     ]}
   />
   <HubTile
